@@ -1,0 +1,93 @@
+@startuml
+title Часть 1 / Пункт 6: Функциональная UML-схема (To Be)
+
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+left to right direction
+
+legend right
+  == Обозначения ==
+  [Текущее]   - уже реализовано
+  <<planned>> - целевой блок развития
+endlegend
+
+actor "Пользователь" as User
+
+package "Слой 1. Представление (Presentation Layer)" as L1 {
+  component "Web UI [Текущее]\n- Главная\n- Рецепты\n- Карта\n- Комплексные планы" as UI
+  component "UI State Store <<planned>>\nединое состояние интерфейса" as UIStore
+  component "UI Validation <<planned>>\nвалидация форм и сценариев" as UIValidation
+}
+
+package "Слой 2. Граничный слой (Edge/API Layer)" as L2 {
+  component "Nginx/API Gateway <<planned>>\nTLS, routing, rate limit" as Gateway
+  component "REST API (Flask) [Текущее]\nконтроллеры и endpoint'ы" as API
+  component "DTO Validation <<planned>>\nPydantic/Marshmallow" as DTO
+  component "Auth & RBAC <<planned>>\nаутентификация и роли" as Auth
+}
+
+package "Слой 3. Прикладная логика (Application Layer)" as L3 {
+  component "Application Services <<planned>>\nоркестрация use-case сценариев" as AppSvc
+}
+
+package "Слой 4. Домен и расчеты (Domain Layer)" as L4 {
+  component "Planning Core [Текущее]\nProductionPlanner\nComplexPlanner" as Core
+  component "Domain Rules <<planned>>\nправила планирования и ограничений" as Rules
+}
+
+package "Слой 5. Данные и интеграции (Data Layer)" as L5 {
+  component "Repository Layer <<planned>>\nабстракция доступа к данным" as Repo
+  database "PostgreSQL <<planned>>\nрецепты, ресурсы, оборудование, планы" as PG
+  component "Redis Cache <<planned>>\nгорячие данные и справочники" as Cache
+  queue "Task Queue <<planned>>\nдлительные расчеты" as Queue
+}
+
+package "Слой 6. Эксплуатация (Observability/DevOps)" as L6 {
+  component "Structured Logging <<planned>>" as Log
+  component "Metrics & Monitoring <<planned>>" as Metrics
+  component "CI/CD Pipeline <<planned>>" as CICD
+}
+
+' Межслойные связи (сверху вниз)
+User --> UI
+UI --> UIStore
+UI --> UIValidation
+UI --> Gateway
+
+Gateway --> API
+API --> DTO
+API --> Auth
+API --> AppSvc
+
+AppSvc --> Core
+AppSvc --> Rules
+Core --> Rules
+AppSvc --> Repo
+Core --> Repo
+
+Repo --> PG
+Repo --> Cache
+AppSvc --> Queue
+
+' Эксплуатационные связи
+API --> Log
+API --> Metrics
+AppSvc --> Log
+Core --> Metrics
+CICD --> API
+CICD --> AppSvc
+
+note right of L4
+  Ядро домена изолировано от UI и инфраструктуры.
+  Доступ к данным только через Repository Layer.
+end note
+
+note right of L5
+  Для тяжелых вычислений используется очередь задач,
+  чтобы не блокировать request/response поток.
+end note
+
+@enduml
+
+

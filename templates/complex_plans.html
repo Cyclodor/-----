@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Комплексные планы - Система производственного планирования</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔗 Комплексные планы производства</h1>
+            <p>Создание цепочек производства: от добычи сырья до готового продукта</p>
+            <a href="/" class="header-link">← Вернуться к планированию</a>
+        </header>
+
+        <div class="main-content">
+            <section class="input-section">
+                <h2>Ввод данных</h2>
+                
+                <div class="form-group">
+                    <label>Целевой продукт:</label>
+                    <input type="text" id="target-product" placeholder="Например: Сталь, Алюминий" value="Сталь">
+                </div>
+
+                <div class="form-group">
+                    <label>Доступное время (часы):</label>
+                    <input type="number" id="available_time" value="200" min="0" step="0.1">
+                </div>
+
+                <div class="resources-section">
+                    <h3>Начальные ресурсы</h3>
+                    <div id="resources-list"></div>
+                    <button class="btn btn-secondary" onclick="addResource()">+ Добавить ресурс</button>
+                </div>
+
+                <div class="equipment-section">
+                    <h3>Оборудование</h3>
+                    <div id="equipment-list"></div>
+                    <button class="btn btn-secondary" onclick="addEquipment()">+ Добавить оборудование</button>
+                </div>
+
+                <button class="btn btn-primary" onclick="findChains()">Найти цепочки производства</button>
+            </section>
+
+            <section class="results-section" id="results-section" style="display: none;">
+                <h2>Найденные цепочки</h2>
+                <div id="chains-list"></div>
+            </section>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='complex_plans.js') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

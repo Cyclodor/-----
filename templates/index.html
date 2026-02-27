@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система производственного планирования</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏭 Система производственного планирования</h1>
+            <p>Введите данные о ресурсах, технике и времени для анализа доступных рецептов и создания плана производства</p>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+                <a href="/recipes" class="header-link">📚 Книга рецептов</a>
+                <a href="/map" class="header-link">🗺️ Интерактивная карта</a>
+                <a href="/complex-plans" class="header-link">🔗 Комплексные планы</a>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Форма ввода данных -->
+            <section class="input-section">
+                <h2>Текущее состояние производства</h2>
+                
+                <div class="form-group">
+                    <label>Доступное время (часы):</label>
+                    <input type="number" id="available_time" value="100" min="0" step="0.1">
+                </div>
+
+                <div class="resources-section">
+                    <h3>Ресурсы</h3>
+                    <p class="hint">💡 Выберите ресурс из списка или введите вручную</p>
+                    <div id="resources-list"></div>
+                    <button class="btn btn-secondary" onclick="addResource()">+ Добавить ресурс</button>
+                </div>
+
+                <div class="equipment-section">
+                    <h3>Оборудование</h3>
+                    <p class="hint">💡 Выберите оборудование из списка или введите вручную</p>
+                    <div id="equipment-list"></div>
+                    <button class="btn btn-secondary" onclick="addEquipment()">+ Добавить оборудование</button>
+                </div>
+
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button class="btn btn-secondary" onclick="loadExample()" style="flex: 1;">📋 Загрузить пример (Биоэтанол)</button>
+                    <button class="btn btn-primary" onclick="analyze()" style="flex: 1;">Анализировать и создать план</button>
+                </div>
+            </section>
+
+            <!-- Результаты анализа -->
+            <section class="results-section" id="results-section" style="display: none;">
+                <h2>Результаты анализа</h2>
+                
+                <div class="results-tabs">
+                    <button class="tab-btn active" onclick="showTab('recipes')">Доступные рецепты</button>
+                    <button class="tab-btn" onclick="showTab('plans')">Планы производства</button>
+                    <button class="tab-btn" onclick="showTab('visualization')">📊 Визуализация</button>
+                </div>
+
+                <div id="recipes-tab" class="tab-content active">
+                    <div id="recipes-list"></div>
+                </div>
+
+                <div id="plans-tab" class="tab-content">
+                    <div id="plans-list"></div>
+                </div>
+                
+                <div id="visualization-tab" class="tab-content">
+                    <div id="visualization-container"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+

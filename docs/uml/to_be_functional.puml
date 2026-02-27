@@ -1,0 +1,64 @@
+@startuml
+title To Be: Функциональные слои и основные блоки системы
+
+skinparam shadowing false
+skinparam linetype ortho
+skinparam rectangle {
+  RoundCorner 5
+}
+
+left to right direction
+
+actor "Пользователь" as User
+
+rectangle "Слой 1.\nИнтерфейс (UI)" as LayerUI {
+  rectangle "Web UI\n- список рецептов\n- интерактивная карта\n- просмотр планов" as WebUI
+}
+
+rectangle "Слой 2.\nAPI / Граничный слой" as LayerAPI {
+  rectangle "API шлюз\n- маршрутизация\n- HTTPS / TLS" as ApiGateway
+  rectangle "REST API\n- эндпоинты рецептов\n- планы производства\n- данные карты" as RestAPI
+}
+
+rectangle "Слой 3.\nПрикладная логика" as LayerApp {
+  rectangle "Сервис сценариев\n- обработка запросов UI\n- валидация бизнес-правил\n- запуск расчётов планов" as AppServices
+}
+
+rectangle "Слой 4.\nДомен и расчёты" as LayerDomain {
+  rectangle "Ядро планирования\n- расчёт доступности\n- генерация планов\n- цепочки производства" as PlanningCore
+}
+
+rectangle "Слой 5.\nДанные" as LayerData {
+  rectangle "Репозитории\n- рецепты\n- ресурсы\n- оборудование\n- сохранённые планы" as Repos
+  rectangle "БД рецептов и ресурсов\n(PostgreSQL или др.)" as DB
+}
+
+rectangle "Слой 6.\nНадзор и DevOps" as LayerOps {
+  rectangle "Логирование\nи метрики\n- запросы API\n- время расчётов" as LogsMetrics
+  rectangle "CI/CD конвейер\n- сборка\n- тесты\n- деплой" as CICD
+}
+
+' Основные потоки сверху вниз
+User --> WebUI
+WebUI --> ApiGateway
+ApiGateway --> RestAPI
+RestAPI --> AppServices
+AppServices --> PlanningCore
+PlanningCore --> Repos
+Repos --> DB
+
+' Горизонтальные/сквозные связи эксплуатации
+RestAPI --> LogsMetrics
+AppServices --> LogsMetrics
+PlanningCore --> LogsMetrics
+CICD --> RestAPI
+CICD --> AppServices
+
+note bottom
+  Диаграмма показывает только укрупнённые функциональные блоки
+  и связи между слоями, без детализации классов и технологий.
+end note
+
+@enduml
+
+

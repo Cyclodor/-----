@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Книга рецептов - Система производственного планирования</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Книга рецептов</h1>
+            <p>Просмотр всех доступных рецептов и тестирование планов производства</p>
+            <a href="/" class="back-link">← Вернуться к планированию</a>
+        </header>
+
+        <div class="main-content">
+            <!-- Фильтры -->
+            <section class="filters-section">
+                <h2>Фильтры</h2>
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Категория:</label>
+                        <select id="category-filter">
+                            <option value="">Все категории</option>
+                            <option value="биохимия">Биохимия</option>
+                            <option value="металлургия">Металлургия</option>
+                            <option value="химия">Химия</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Поиск:</label>
+                        <input type="text" id="search-filter" placeholder="Название рецепта или продукта...">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Список рецептов -->
+            <section class="recipes-section">
+                <h2>Доступные рецепты</h2>
+                <div id="recipes-container"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Модальное окно для тестирования рецепта -->
+    <div id="test-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close" onclick="closeTestModal()">&times;</span>
+            <h2 id="modal-recipe-name">Тестирование рецепта</h2>
+            
+            <div class="test-section">
+                <h3>Выберите вариант пропорций:</h3>
+                <div id="variants-list"></div>
+                <div id="variant-summary" style="margin-top: 10px; color: #555;"></div>
+            </div>
+
+            <div class="test-section">
+                <h3>Введите ресурсы для тестирования:</h3>
+                <div id="test-resources-list"></div>
+                <button class="btn btn-secondary" onclick="addTestResource()">+ Добавить ресурс</button>
+            </div>
+
+            <div class="test-section">
+                <h3>Введите оборудование:</h3>
+                <div id="test-equipment-list"></div>
+                <button class="btn btn-secondary" onclick="addTestEquipment()">+ Добавить оборудование</button>
+            </div>
+
+            <div class="form-group">
+                <label>Доступное время (часы):</label>
+                <input type="number" id="test-time" value="100" min="0" step="0.1">
+            </div>
+
+            <button class="btn btn-primary" onclick="testRecipe()">Протестировать рецепт</button>
+            
+            <div id="test-results" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='recipes_book.js') }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивная карта производства</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='production_map.css', v='20260211-6') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🗺️ Интерактивная карта производства</h1>
+            <p>Управление производственным комплексом: размещайте структуры, устанавливайте связи, контролируйте потоки ресурсов</p>
+            <a href="/" class="header-link">← Вернуться к планированию</a>
+        </header>
+
+        <div class="main-content">
+            <!-- Панель инструментов -->
+            <section class="toolbar-section">
+                <h2>Инструменты</h2>
+                
+                <div class="toolbar-categories">
+                    <div class="toolbar-category">
+                        <h3>⛏️ Добывающие</h3>
+                        <div class="toolbar-items">
+                            <div class="toolbar-item" draggable="true" data-type="mining" data-facility="iron_mine" data-name="Шахта железной руды" data-icon="⛏️" data-product="iron_ore" data-rate="100">
+                                <span class="toolbar-icon">⛏️</span>
+                                <span>Шахта железной руды</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="mining" data-facility="coal_mine" data-name="Шахта угля" data-icon="⛏️" data-product="coal" data-rate="80">
+                                <span class="toolbar-icon">⛏️</span>
+                                <span>Шахта угля</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="mining" data-facility="limestone_quarry" data-name="Карьер известняка" data-icon="⛏️" data-product="limestone" data-rate="60">
+                                <span class="toolbar-icon">⛏️</span>
+                                <span>Карьер известняка</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="mining" data-facility="bauxite_mine" data-name="Шахта бокситов" data-icon="⛏️" data-product="bauxite" data-rate="70" data-mining-time="6">
+                                <span class="toolbar-icon">⛏️</span>
+                                <span>Шахта бокситов</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="mining" data-facility="water_well" data-name="Водяная скважина" data-icon="💧" data-product="water" data-rate="200" data-mining-time="3">
+                                <span class="toolbar-icon">💧</span>
+                                <span>Водяная скважина</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="mining" data-facility="sulfur_mine" data-name="Шахта серы" data-icon="⛏️" data-product="sulfur" data-rate="90" data-mining-time="4">
+                                <span class="toolbar-icon">⛏️</span>
+                                <span>Шахта серы</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="mining" data-facility="nitrogen_extractor" data-name="Азотный экстрактор" data-icon="🌬️" data-product="nitrogen" data-rate="150" data-mining-time="2">
+                                <span class="toolbar-icon">🌬️</span>
+                                <span>Азотный экстрактор</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="toolbar-category">
+                        <h3>🏭 Производство</h3>
+                        <div class="toolbar-items">
+                            <div class="toolbar-item" draggable="true" data-type="production" data-facility="blast_furnace" data-name="Доменная печь" data-icon="🏭" data-product="iron" data-inputs="iron_ore,coal,limestone" data-rate="50">
+                                <span class="toolbar-icon">🏭</span>
+                                <span>Доменная печь</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="production" data-facility="steel_plant" data-name="Завод стали" data-icon="🏭" data-product="steel" data-inputs="iron,coal" data-rate="40">
+                                <span class="toolbar-icon">🏭</span>
+                                <span>Завод стали</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="production" data-facility="aluminum_plant" data-name="Завод алюминия" data-icon="🏭" data-product="aluminum" data-inputs="alumina,cryolite" data-rate="30">
+                                <span class="toolbar-icon">🏭</span>
+                                <span>Завод алюминия</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="toolbar-category">
+                        <h3>⚗️ Химия</h3>
+                        <div class="toolbar-items">
+                            <div class="toolbar-item" draggable="true" data-type="chemical" data-facility="ammonia_plant" data-name="Завод аммиака" data-icon="⚗️" data-product="ammonia" data-inputs="nitrogen,hydrogen" data-rate="35">
+                                <span class="toolbar-icon">⚗️</span>
+                                <span>Завод аммиака</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="chemical" data-facility="sulfuric_acid_plant" data-name="Завод серной кислоты" data-icon="⚗️" data-product="sulfuric_acid" data-inputs="sulfur,oxygen,water" data-rate="40">
+                                <span class="toolbar-icon">⚗️</span>
+                                <span>Завод серной кислоты</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="chemical" data-facility="alumina_plant" data-name="Завод глинозема" data-icon="⚗️" data-product="alumina" data-inputs="bauxite,sulfuric_acid" data-rate="25">
+                                <span class="toolbar-icon">⚗️</span>
+                                <span>Завод глинозема</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="chemical" data-facility="hydrogen_plant" data-name="Завод водорода" data-icon="⚗️" data-product="hydrogen" data-inputs="water" data-rate="60">
+                                <span class="toolbar-icon">⚗️</span>
+                                <span>Завод водорода</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="chemical" data-facility="oxygen_plant" data-name="Завод кислорода" data-icon="⚗️" data-product="oxygen" data-inputs="water" data-rate="80">
+                                <span class="toolbar-icon">⚗️</span>
+                                <span>Завод кислорода</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="toolbar-category">
+                        <h3>🧪 Биохимия</h3>
+                        <div class="toolbar-items">
+                            <div class="toolbar-item" draggable="true" data-type="bio" data-facility="ethanol_plant" data-name="Завод биоэтанола" data-icon="🧪" data-product="bio_ethanol" data-inputs="sugar,yeast,water" data-rate="45">
+                                <span class="toolbar-icon">🧪</span>
+                                <span>Завод биоэтанола</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="bio" data-facility="bioplastic_plant" data-name="Завод биопластика" data-icon="🧪" data-product="bioplastic" data-inputs="corn_starch,glycerol" data-rate="30">
+                                <span class="toolbar-icon">🧪</span>
+                                <span>Завод биопластика</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="toolbar-category">
+                        <h3>🏢 Центры</h3>
+                        <div class="toolbar-items">
+                            <div class="toolbar-item" draggable="true" data-type="hub" data-facility="factory_hub" data-name="Заводской центр" data-icon="🏢" data-capacity="100000">
+                                <span class="toolbar-icon">🏢</span>
+                                <span>Заводской центр (100,000)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="toolbar-category">
+                        <h3>📦 Склады</h3>
+                        <div class="toolbar-items">
+                            <div class="toolbar-item" draggable="true" data-type="storage" data-facility="warehouse" data-name="Склад" data-icon="📦" data-capacity="10000">
+                                <span class="toolbar-icon">📦</span>
+                                <span>Склад (10,000)</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="storage" data-facility="large_warehouse" data-name="Большой склад" data-icon="📦" data-capacity="50000">
+                                <span class="toolbar-icon">📦</span>
+                                <span>Большой склад (50,000)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="toolbar-category">
+                        <h3>🔧 Конвеерные элементы</h3>
+                        <div class="toolbar-items">
+                            <div class="toolbar-item" draggable="true" data-type="conveyor_element" data-facility="conveyor_bridge" data-name="Конвеерный мост" data-icon="🌉" data-element-type="bridge">
+                                <span class="toolbar-icon">🌉</span>
+                                <span>Конвеерный мост</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="conveyor_element" data-facility="conveyor_splitter" data-name="Конвеерный разделитель" data-icon="🔀" data-element-type="splitter">
+                                <span class="toolbar-icon">🔀</span>
+                                <span>Конвеерный разделитель</span>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="toolbar-category">
+                    <div class="toolbar-category">
+                        <h3>⚡ Энергетика</h3>
+                        <div class="toolbar-items">
+                            <div class="toolbar-item" draggable="true" data-type="power" data-facility="coal_power_plant" data-name="Угольная ТЭС" data-icon="⚡" data-product="electricity" data-rate="1000" data-power-output="1000">
+                                <span class="toolbar-icon">⚡</span>
+                                <span>Угольная ТЭС (1000 кВт)</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="power" data-facility="nuclear_power_plant" data-name="АЭС" data-icon="⚡" data-product="electricity" data-rate="5000" data-power-output="5000">
+                                <span class="toolbar-icon">⚡</span>
+                                <span>АЭС (5000 кВт)</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="power" data-facility="solar_power_plant" data-name="Солнечная СЭС" data-icon="☀️" data-product="electricity" data-rate="500" data-power-output="500">
+                                <span class="toolbar-icon">☀️</span>
+                                <span>Солнечная СЭС (500 кВт)</span>
+                            </div>
+                            <div class="toolbar-item" draggable="true" data-type="power" data-facility="substation" data-name="Подстанция" data-icon="🔌" data-capacity="10000" data-power-capacity="10000">
+                                <span class="toolbar-icon">🔌</span>
+                                <span>Подстанция (10,000 кВт)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Чертежи карты -->
+                    <div class="toolbar-category">
+                        <h3>📐 Чертежи</h3>
+                        <div class="toolbar-items">
+                            <select id="blueprint-select" style="width: 100%; padding: 6px;">
+                                <option value="">-- Выберите чертеж --</option>
+                            </select>
+                            <button class="btn btn-secondary" onclick="saveBlueprint()">💾 Сохранить чертеж</button>
+                            <button class="btn btn-secondary" onclick="loadSelectedBlueprint()">📂 Загрузить чертеж</button>
+                            <button class="btn btn-danger" onclick="deleteSelectedBlueprint()">🗑️ Удалить чертеж</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="toolbar-controls">
+                    <button class="btn btn-primary" onclick="startSimulation()">▶️ Запустить симуляцию</button>
+                    <button class="btn btn-secondary" onclick="stopSimulation()">⏸️ Остановить</button>
+                    <button class="btn btn-secondary" onclick="resetMap()">🔄 Сбросить карту</button>
+                    <button class="btn btn-danger" onclick="fullResetMap()">🗑️ Полный сброс</button>
+                    <button class="btn btn-secondary" onclick="toggleConnectionMode()" id="connection-mode-btn">🔗 Режим связей</button>
+                    <button class="btn btn-secondary" onclick="togglePowerMode()" id="power-mode-btn">⚡ Режим электропитания</button>
+                    <button class="btn btn-secondary" onclick="toggleMoveMode()" id="move-mode-btn">↔️ Режим перемещения</button>
+                    <button class="btn btn-danger" onclick="toggleDeleteMode()" id="delete-mode-btn">🗑️ Режим удаления</button>
+                    <button class="btn btn-secondary" onclick="toggleFullScreenMap()" id="fullscreen-map-btn">🖥️ На весь экран</button>
+                </div>
+            </section>
+
+            <!-- Карта -->
+            <section class="map-section main-content-full">
+                <h2>Карта производства</h2>
+                <div class="map-view-toggle">
+                    <button class="btn btn-secondary active" id="map-view-grid-btn" onclick="setMapViewMode('grid')">🧩 Детальная сетка</button>
+                    <button class="btn btn-secondary" id="map-view-schematic-btn" onclick="setMapViewMode('schematic')">🗺️ Схематический вид</button>
+                </div>
+                <div id="map-container" class="map-container"></div>
+            </section>
+
+            <!-- Панель мониторинга -->
+            <section class="monitoring-section main-content-full">
+                <h2>📊 Мониторинг производства</h2>
+                <div id="monitoring-panel" class="monitoring-panel"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Модальное окно деталей структуры -->
+    <div id="facility-details-modal" class="modal" style="display: none;">
+        <div class="modal-content facility-details-content">
+            <span class="close-button" onclick="closeFacilityDetailsModal()">&times;</span>
+            <div id="facility-details-content"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='production_map.js', v='20260211-6') }}"></script>
+</body>
+</html>

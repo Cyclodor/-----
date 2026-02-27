@@ -1,0 +1,125 @@
+@startuml
+title As Is: Диаграмма классов (текущее состояние системы)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+class Recipe {
+  id: string
+  name: string
+  product_name: string
+  product_quantity: float
+  product_unit: string
+  required_resources: Dict
+  required_equipment: Dict
+  production_time: float
+  success_rate: float
+  waste_percentage: float
+  --
+  to_dict(): Dict
+  can_produce(): bool
+  calculate_cost(): float
+  calculate_efficiency(): float
+}
+
+class RecipeVariant {
+  name: string
+  required_resources: Dict
+  success_rate: float
+  waste_percentage: float
+  production_time_multiplier: float
+  --
+  to_dict(): Dict
+}
+
+class Resource {
+  id: string
+  name: string
+  unit: string
+  quantity: float
+  cost_per_unit: float
+  --
+  to_dict(): Dict
+}
+
+class Equipment {
+  id: string
+  name: string
+  type: string
+  capacity: float
+  available: bool
+  maintenance_time: float
+  --
+  to_dict(): Dict
+}
+
+class ProductionState {
+  resources: Dict
+  equipment: Dict
+  available_time: float
+  --
+  to_dict(): Dict
+}
+
+class ProductionPlan {
+  recipe_id: string
+  recipe_name: string
+  batches: int
+  total_time: float
+  total_cost: float
+  expected_output: float
+  success_probability: float
+  efficiency: float
+  --
+  to_dict(): Dict
+}
+
+class ProductionPlanner {
+  recipes: List
+  --
+  find_available_recipes(): List
+  create_plan(): ProductionPlan
+  generate_all_plans(): List
+  optimize_plan(): List
+}
+
+class ComplexPlan {
+  id: string
+  name: string
+  description: string
+  total_time: float
+  total_cost: float
+  total_output: float
+  final_product: string
+  --
+  to_dict(): Dict
+}
+
+class ProductionStep {
+  recipe_id: string
+  recipe_name: string
+  step_number: int
+  --
+  to_dict(): Dict
+}
+
+class ComplexPlanner {
+  planner: ProductionPlanner
+  --
+  find_production_chains(): List
+  create_complex_plan(): ComplexPlan
+}
+
+Recipe o-- RecipeVariant
+ProductionState o-- Resource
+ProductionState o-- Equipment
+ProductionPlanner --> Recipe
+ProductionPlanner --> ProductionPlan
+ProductionPlanner --> ProductionState
+ComplexPlanner --> ProductionPlanner
+ComplexPlanner --> ComplexPlan
+ComplexPlanner --> ProductionStep
+ComplexPlan o-- ProductionStep
+ProductionStep --> ProductionPlan
+
+@enduml
