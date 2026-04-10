@@ -74,6 +74,23 @@
         </div>
     </div>
 
+    <!-- Всплывающая тестовая консоль в правом верхнем углу -->
+    <div id="test-console" class="test-console collapsed">
+        <div class="test-console-header">
+            <button id="test-console-toggle" class="test-console-toggle" title="Открыть/закрыть тестовую консоль">
+                ➤
+            </button>
+            <span class="test-console-title">Тестовая консоль</span>
+        </div>
+        <div class="test-console-body">
+            <div class="test-console-controls">
+                <button class="btn btn-secondary btn-sm" onclick="runAllTests()">Запустить тесты</button>
+                <button class="btn btn-secondary btn-sm" onclick="clearTestConsole()">Очистить</button>
+            </div>
+            <div id="test-console-log" class="test-console-log"></div>
+        </div>
+    </div>
+
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>

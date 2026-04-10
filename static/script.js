@@ -3,9 +3,349 @@ let resourceCounter = 0;
 let equipmentCounter = 0;
 let availableResources = [];
 let availableEquipment = [];
+let testRunCounter = 0;
+
+// Тестовая консоль
+function getTestConsoleElements() {
+    return {
+        container: document.getElementById('test-console'),
+        log: document.getElementById('test-console-log'),
+        toggle: document.getElementById('test-console-toggle')
+    };
+}
+
+function formatTime(date) {
+    return date.toLocaleTimeString('ru-RU', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    });
+}
+
+function logToTestConsole(level, message) {
+    const { log } = getTestConsoleElements();
+    const time = formatTime(new Date());
+    const safeMessage = typeof message === 'string' ? message : JSON.stringify(message);
+
+    if (!log) {
+        console[level === 'error' ? 'error' : 'log'](`[TEST ${level}] ${safeMessage}`);
+        return;
+    }
+
+    const entry = document.createElement('div');
+    entry.className = `test-log-entry test-log-${level}`;
+
+    const timeSpan = document.createElement('span');
+    timeSpan.className = 'test-log-time';
+    timeSpan.textContent = time;
+
+    const textSpan = document.createElement('span');
+    textSpan.className = 'test-log-text';
+    textSpan.textContent = safeMessage;
+
+    entry.appendChild(timeSpan);
+    entry.appendChild(textSpan);
+    log.appendChild(entry);
+    log.scrollTop = log.scrollHeight;
+}
+
+function clearTestConsole() {
+    const { log } = getTestConsoleElements();
+    if (log) {
+        log.innerHTML = '';
+    }
+}
+
+function initTestConsole() {
+    const { container, toggle } = getTestConsoleElements();
+    if (!container || !toggle) return;
+
+    // Начальное состояние: свернута
+    container.classList.add('collapsed');
+    container.classList.remove('expanded');
+
+    toggle.addEventListener('click', function () {
+        const isCollapsed = container.classList.contains('collapsed');
+        if (isCollapsed) {
+            container.classList.remove('collapsed');
+            container.classList.add('expanded');
+            logToTestConsole('info', 'Консоль развернута');
+        } else {
+            container.classList.add('collapsed');
+            container.classList.remove('expanded');
+            logToTestConsole('info', 'Консоль свернута');
+        }
+    });
+
+    // Логируем глобальные ошибки в тестовую консоль
+    window.addEventListener('error', function (event) {
+        logToTestConsole('error', `Глобальная ошибка: ${event.message}`);
+    });
+
+    window.addEventListener('unhandledrejection', function (event) {
+        logToTestConsole('error', `Необработанное отклонение промиса: ${event.reason}`);
+    });
+
+    logToTestConsole('header', 'Тестовая консоль инициализирована');
+}
+
+// Набор UI‑тестов
+const uiTests = [
+    {
+        id: 'catalogs-load',
+        name: 'Каталоги ресурсов и оборудования загружаются без ошибок',
+        async run() {
+            await loadCatalogs();
+            if (!Array.isArray(availableResources) || availableResources.length === 0) {
+                throw new Error('Каталог ресурсов пуст или не загружен');
+            }
+            if (!Array.isArray(availableEquipment) || availableEquipment.length === 0) {
+                throw new Error('Каталог оборудования пуст или не загружен');
+            }
+        }
+    },
+    {
+        id: 'api-analyze-response',
+        name: 'API /api/analyze возвращает корректный формат и обрабатывает ошибки',
+        async run() {
+            const response = await fetch('/api/analyze', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    resources: [],
+                    equipment: [],
+                    available_time: 0
+                })
+            });
+
+            const data = await response.json();
+
+            if (typeof data.success !== 'boolean') {
+                throw new Error('Ответ API не содержит флаг success');
+            }
+            if (data.success && (!Array.isArray(data.plans) || !Array.isArray(data.available_recipes))) {
+                throw new Error('Ответ API не содержит ожидаемые поля plans/available_recipes');
+            }
+        }
+    },
+    {
+        id: 'results-tabs-visibility',
+        name: 'Вкладки результатов переключаются корректно без конфликтов классов',
+        async run() {
+            const resultsSection = document.getElementById('results-section');
+            if (!resultsSection) {
+                throw new Error('Блок результатов не найден');
+            }
+
+            // Убедимся, что блок отображается
+            resultsSection.style.display = 'block';
+
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const recipesTab = document.getElementById('recipes-tab');
+            const plansTab = document.getElementById('plans-tab');
+
+            if (tabButtons.length < 2 || !recipesTab || !plansTab) {
+                throw new Error('Табы результатов не найдены');
+            }
+
+            // Клик по вкладке "Планы"
+            tabButtons[1].click();
+            await new Promise(resolve => setTimeout(resolve, 50));
+
+            if (!plansTab.classList.contains('active')) {
+                throw new Error('Вкладка планов не активировалась');
+            }
+            if (recipesTab.classList.contains('active')) {
+                throw new Error('Вкладка рецептов осталась активной после переключения');
+            }
+        }
+    },
+    {
+        id: 'visualization-charts',
+        name: 'Графики визуализации строятся без ошибок анимации',
+        async run() {
+            const mockPlans = [
+                {
+                    recipe_name: 'Тестовый план 1',
+                    efficiency: 0.8,
+                    total_cost: 1000,
+                    expected_output: 50,
+                    total_time: 10,
+                    success_probability: 0.9
+                },
+                {
+                    recipe_name: 'Тестовый план 2',
+                    efficiency: 0.4,
+                    total_cost: 500,
+                    expected_output: 20,
+                    total_time: 5,
+                    success_probability: 0.6
+                }
+            ];
+
+            displayVisualization(mockPlans);
+            await new Promise(resolve => setTimeout(resolve, 300));
+
+            const efficiencyCanvas = document.getElementById('efficiencyChart');
+            const costCanvas = document.getElementById('costChart');
+            const timeCanvas = document.getElementById('timeChart');
+            const resourcesCanvas = document.getElementById('resourcesChart');
+
+            if (!efficiencyCanvas || !costCanvas || !timeCanvas || !resourcesCanvas) {
+                throw new Error('Не все графики визуализации были созданы');
+            }
+
+            // Повторный вызов визуализации не должен ломать графики
+            displayVisualization(mockPlans);
+            await new Promise(resolve => setTimeout(resolve, 300));
+
+            if (!document.getElementById('efficiencyChart')) {
+                throw new Error('После повторного вызова визуализации графики не были пересозданы');
+            }
+        }
+    },
+    {
+        id: 'no-recipes-message',
+        name: 'Сообщение при отсутствии доступных рецептов отображается корректно',
+        async run() {
+            const recipesList = document.getElementById('recipes-list');
+            if (!recipesList) {
+                throw new Error('Элемент списка рецептов не найден');
+            }
+
+            displayRecipes([]);
+            const text = (recipesList.textContent || '').trim();
+            if (!text.includes('Нет доступных рецептов для текущего состояния ресурсов')) {
+                throw new Error('Ожидаемое сообщение об отсутствии рецептов не отображается');
+            }
+        }
+    },
+    {
+        id: 'show-error-ui',
+        name: 'UI корректно отображает общую ошибку анализа',
+        async run() {
+            const resultsSection = document.getElementById('results-section');
+            const recipesList = document.getElementById('recipes-list');
+            const plansList = document.getElementById('plans-list');
+
+            if (!resultsSection || !recipesList || !plansList) {
+                throw new Error('Элементы секции результатов не найдены');
+            }
+
+            const testMessage = 'Тестовая ошибка интерфейса';
+            showError(testMessage);
+
+            if (resultsSection.style.display !== 'block') {
+                throw new Error('Секция результатов не была отображена после вызова showError');
+            }
+
+            const recipesText = (recipesList.textContent || '').trim();
+            if (!recipesText.includes(testMessage)) {
+                throw new Error('Сообщение ошибки не отображается в списке рецептов');
+            }
+
+            if (plansList.textContent.trim() !== '') {
+                throw new Error('Список планов должен быть очищен при ошибке');
+            }
+        }
+    },
+    {
+        id: 'resource-equipment-crud',
+        name: 'Добавление и удаление ресурсов/оборудования не приводит к ошибкам интерфейса',
+        async run() {
+            const resourcesList = document.getElementById('resources-list');
+            const equipmentList = document.getElementById('equipment-list');
+
+            if (!resourcesList || !equipmentList) {
+                throw new Error('Списки ресурсов или оборудования не найдены');
+            }
+
+            const resBefore = resourcesList.children.length;
+            const eqBefore = equipmentList.children.length;
+
+            addResource();
+            addEquipment();
+
+            const resAfterAdd = resourcesList.children.length;
+            const eqAfterAdd = equipmentList.children.length;
+
+            if (resAfterAdd !== resBefore + 1) {
+                throw new Error('Ресурс не был добавлен корректно');
+            }
+            if (eqAfterAdd !== eqBefore + 1) {
+                throw new Error('Оборудование не было добавлено корректно');
+            }
+
+            // Удаляем последние добавленные элементы
+            removeResource(resourceCounter);
+            removeEquipment(equipmentCounter);
+
+            const resAfterRemove = resourcesList.children.length;
+            const eqAfterRemove = equipmentList.children.length;
+
+            if (resAfterRemove !== resBefore) {
+                throw new Error('Ресурс не был удалён корректно');
+            }
+            if (eqAfterRemove !== eqBefore) {
+                throw new Error('Оборудование не было удалено корректно');
+            }
+        }
+    },
+    {
+        id: 'test-console-toggle-animation',
+        name: 'Анимация появления/скрытия тестовой консоли работает корректно',
+        async run() {
+            const { container, toggle } = getTestConsoleElements();
+            if (!container || !toggle) {
+                throw new Error('Элементы тестовой консоли не найдены');
+            }
+
+            const initiallyCollapsed = container.classList.contains('collapsed');
+            toggle.click();
+            await new Promise(resolve => setTimeout(resolve, 200));
+
+            const afterFirstClickCollapsed = container.classList.contains('collapsed');
+            if (initiallyCollapsed === afterFirstClickCollapsed) {
+                throw new Error('Состояние консоли не изменилось после первого клика');
+            }
+
+            toggle.click();
+            await new Promise(resolve => setTimeout(resolve, 200));
+
+            const afterSecondClickCollapsed = container.classList.contains('collapsed');
+            if (afterSecondClickCollapsed !== initiallyCollapsed) {
+                throw new Error('Состояние консоли не вернулось в исходное после второго клика');
+            }
+        }
+    }
+];
+
+async function runAllTests() {
+    // Не очищаем прошлые логи, а ярко отделяем новые запуски
+    testRunCounter += 1;
+    logToTestConsole('info', ''); // пустая строка для отступа
+    logToTestConsole('header', '════════════════════════════════════════════');
+    logToTestConsole('header', `Новый запуск UI‑тестов #${testRunCounter}`);
+    logToTestConsole('header', '════════════════════════════════════════════');
+
+    for (const test of uiTests) {
+        const start = performance.now();
+        logToTestConsole('info', `▶ ${test.name}`);
+        try {
+            await test.run();
+            const duration = (performance.now() - start).toFixed(1);
+            logToTestConsole('success', `✔ ${test.name} (${duration} мс)`);
+        } catch (error) {
+            logToTestConsole('error', `✖ ${test.name}: ${error.message || error}`);
+        }
+    }
+
+    logToTestConsole('info', 'Все тесты завершены');
+}
 
 // Инициализация при загрузке страницы
 document.addEventListener('DOMContentLoaded', async function() {
+    initTestConsole();
     // Загружаем каталоги ресурсов и оборудования
     await loadCatalogs();
     // Добавляем начальные примеры ресурсов и оборудования
@@ -32,6 +372,7 @@ async function loadCatalogs() {
         }
     } catch (error) {
         console.error('Ошибка загрузки каталогов:', error);
+        logToTestConsole('error', 'Ошибка загрузки каталогов: ' + (error.message || error));
     }
 }
 
@@ -312,10 +653,14 @@ async function analyze() {
         if (data.success) {
             displayResults(data);
         } else {
-            showError(data.error || 'Произошла ошибка при анализе');
+            const msg = data.error || 'Произошла ошибка при анализе';
+            logToTestConsole('error', 'Ошибка анализа (API вернул success=false): ' + msg);
+            showError(msg);
         }
     } catch (error) {
-        showError('Ошибка: ' + error.message);
+        const msg = 'Ошибка: ' + error.message;
+        logToTestConsole('error', 'Исключение при анализе: ' + (error.message || error));
+        showError(msg);
     }
 }
 
@@ -469,6 +814,8 @@ function showError(message) {
     resultsSection.style.display = 'block';
     document.getElementById('recipes-list').innerHTML = `<div class="error">${message}</div>`;
     document.getElementById('plans-list').innerHTML = '';
+    // Дублируем в тестовую консоль, чтобы все UI‑ошибки были собраны в одном месте
+    logToTestConsole('error', 'UI ошибка: ' + message);
 }
 
 function showTab(tabName) {
